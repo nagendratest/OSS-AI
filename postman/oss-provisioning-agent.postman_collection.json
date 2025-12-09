@@ -1,0 +1,69 @@
+{
+  "info": {
+    "name": "OSS-PROVISIONING-AGENT",
+    "_postman_id": "c2a7d8a3-0000-4e7e-9c11-111122223333",
+    "description": "Postman collection for OSS Provisioning Agent",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrlProvAgent", "value": "http://localhost:8080" },
+    { "key": "baseUrlMcpService", "value": "http://localhost:8081" },
+    { "key": "sessionId", "value": "8b4b2c2e-4f6d-4b0d-9d9b-123456789abc" }
+  ],
+  "item": [
+    {
+      "name": "Provision TMF641 Order",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Session-Id", "value": "{{sessionId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"SO-001\",\n  \"externalId\": \"EXT-001\",\n  \"orderDate\": \"2025-01-01T10:00:00Z\",\n  \"state\": \"ACKNOWLEDGED\",\n  \"customer\": {\n    \"id\": \"CUST-001\",\n    \"name\": \"John Doe\"\n  },\n  \"orderItem\": [\n    {\n      \"id\": \"1\",\n      \"action\": \"add\",\n      \"service\": {\n        \"id\": \"SVC-001\",\n        \"serviceType\": \"FTTH\",\n        \"serviceCharacteristic\": [\n          {\n            \"name\": \"bandwidth\",\n            \"valueType\": \"string\",\n            \"value\": \"1Gbps\"\n          }\n        ]\n      }\n    }\n  ]\n}"
+        },
+        "url": { "raw": "{{baseUrlProvAgent}}/api/v1/service-orders/provision", "host": ["{{baseUrlProvAgent}}"], "path": ["api","v1","service-orders","provision"] }
+      }
+    },
+    {
+      "name": "Provision from Text",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "text/plain" },
+          { "key": "X-Session-Id", "value": "{{sessionId}}" }
+        ],
+        "body": { "mode": "raw", "raw": "Provision 1Gbps FTTH service for customer CUST-001 at address XYZ." },
+        "url": { "raw": "{{baseUrlProvAgent}}/api/v1/service-orders/provision-from-text", "host": ["{{baseUrlProvAgent}}"], "path": ["api","v1","service-orders","provision-from-text"] }
+      }
+    },
+    {
+      "name": "Order MCP Mock",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"test\": \"order\" }" },
+        "url": { "raw": "{{baseUrlMcpService}}/mcp/order/submit", "host": ["{{baseUrlMcpService}}"], "path": ["mcp","order","submit"] }
+      }
+    },
+    {
+      "name": "Service MCP Mock",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"orderId\": \"SO-001\",\n  \"serviceType\": \"FTTH\",\n  \"customerId\": \"CUST-001\",\n  \"parameters\": {\n    \"oltId\": \"OLT-1\",\n    \"portId\": \"1/1/1\",\n    \"profile\": \"STANDARD\"\n  }\n}" },
+        "url": { "raw": "{{baseUrlMcpService}}/mcp/service/provision", "host": ["{{baseUrlMcpService}}"], "path": ["mcp","service","provision"] }
+      }
+    },
+    {
+      "name": "Fiber Availability Check",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"serviceType\": \"FTTH\",\n  \"customerId\": \"CUST-001\"\n}" },
+        "url": { "raw": "{{baseUrlMcpService}}/fiber/availability/check", "host": ["{{baseUrlMcpService}}"], "path": ["fiber","availability","check"] }
+      }
+    }
+  ]
+}

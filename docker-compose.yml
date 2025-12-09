@@ -1,0 +1,43 @@
+version: "3.9"
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: postgres
+    environment:
+      POSTGRES_DB: provdb
+      POSTGRES_USER: provuser
+      POSTGRES_PASSWORD: provpass
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U provuser -d provdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mcp-service:
+    build:
+      context: .
+      dockerfile: mcp-service/Dockerfile
+    container_name: mcp-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - postgres
+
+  prov-agent:
+    build:
+      context: .
+      dockerfile: prov-agent/Dockerfile
+    container_name: prov-agent
+    ports:
+      - "8080:8080"
+    environment:
+      - OPENAI_API_KEY=
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/provdb
+      - SPRING_DATASOURCE_USERNAME=provuser
+      - SPRING_DATASOURCE_PASSWORD=provpass
+    depends_on:
+      - postgres
+      - mcp-service
